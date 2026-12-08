@@ -23,6 +23,16 @@
   zoom: 0.95;
 }
 
+@media (min-width: 1280px) {
+  .max-w-7xl {
+    max-width: 100rem;
+  }
+
+  .max-w-6xl {
+    max-width: 90rem;
+  }
+}
+
 .semix-footer-main .footer-link-panel,
 .semix-footer-main .footer-contact-panel {
   padding: 1.25rem;
