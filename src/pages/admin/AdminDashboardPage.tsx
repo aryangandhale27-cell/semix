@@ -282,14 +282,14 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      <section aria-labelledby="admin-quick-actions-title" className="relative overflow-hidden rounded-2xl border border-violet-100 bg-gradient-to-r from-violet-50/90 via-white to-orange-50/80 p-2.5 shadow-sm sm:p-5">
+      <section aria-labelledby="admin-quick-actions-title" className="relative overflow-hidden rounded-2xl border border-violet-100 bg-gradient-to-r from-violet-50/90 via-white to-orange-50/80 p-3 shadow-sm sm:p-5">
         <div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-orange-100/60 blur-3xl" aria-hidden="true" />
         <div className="relative flex flex-col gap-2 sm:gap-3 md:flex-row md:items-center md:gap-7">
           <div className="flex items-center gap-2.5 md:w-56 md:shrink-0 sm:gap-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#561269] shadow-sm ring-1 ring-violet-100 sm:h-11 sm:w-11 sm:rounded-xl">
               <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
             </span>
-            <h2 id="admin-quick-actions-title" className="text-xs font-extrabold tracking-tight text-slate-800 sm:text-base">Quick Actions</h2>
+            <h2 id="admin-quick-actions-title" className="text-sm font-extrabold tracking-tight text-slate-800 sm:text-base">Quick Actions</h2>
           </div>
           <div className="grid flex-1 grid-cols-2 gap-2 sm:gap-3">
           <button
@@ -298,9 +298,9 @@ export const AdminDashboardPage: React.FC = () => {
               setActiveTab('orders');
               setOpenAddOrderRequest(true);
             }}
-            className="group flex min-h-12 min-w-0 items-center gap-2 rounded-xl border border-violet-200/90 bg-white/90 px-2 py-2 text-left text-[11px] font-bold text-slate-800 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#561269]/40 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#561269] focus-visible:ring-offset-2 sm:min-h-[4.75rem] sm:gap-3 sm:px-4 sm:text-sm"
+            className="group flex min-h-[3.25rem] min-w-0 items-center gap-2 rounded-xl border border-violet-200/90 bg-white/90 px-2.5 py-2.5 text-left text-xs font-bold text-slate-800 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#561269]/40 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#561269] focus-visible:ring-offset-2 sm:min-h-[4.75rem] sm:gap-3 sm:px-4 sm:text-sm"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-[#561269] transition-colors group-hover:bg-[#561269] group-hover:text-white sm:h-11 sm:w-11 sm:rounded-xl">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-[#561269] transition-colors group-hover:bg-[#561269] group-hover:text-white sm:h-11 sm:w-11 sm:rounded-xl">
               <ShoppingBag className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
             <span className="min-w-0">
@@ -311,9 +311,9 @@ export const AdminDashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsAddProductOpen(true)}
-            className="group flex min-h-12 min-w-0 items-center gap-2 rounded-xl border border-orange-200/90 bg-white/90 px-2 py-2 text-left text-[11px] font-bold text-slate-800 shadow-sm transition-all hover:-translate-y-0.5 hover:border-orange-400 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 sm:min-h-[4.75rem] sm:gap-3 sm:px-4 sm:text-sm"
+            className="group flex min-h-[3.25rem] min-w-0 items-center gap-2 rounded-xl border border-orange-200/90 bg-white/90 px-2.5 py-2.5 text-left text-xs font-bold text-slate-800 shadow-sm transition-all hover:-translate-y-0.5 hover:border-orange-400 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 sm:min-h-[4.75rem] sm:gap-3 sm:px-4 sm:text-sm"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-[#F15C00] transition-colors group-hover:bg-[#FF6B00] group-hover:text-white sm:h-11 sm:w-11 sm:rounded-xl">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-[#F15C00] transition-colors group-hover:bg-[#FF6B00] group-hover:text-white sm:h-11 sm:w-11 sm:rounded-xl">
               <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
             <span className="min-w-0">

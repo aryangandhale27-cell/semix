@@ -391,23 +391,26 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
   return (
     <div className="space-y-6">
       {isOfflineOrderFormOpen && (
-        <div className="fixed inset-0 z-40 overflow-y-auto bg-slate-950/60 p-4" role="dialog" aria-modal="true" aria-label="Create offline order">
-          <div className="mx-auto my-6 max-w-4xl">
-            <div className="mb-2 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setIsOfflineOrderFormOpen(false)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" />
-                Close
-              </button>
+        <div className="fixed inset-0 z-40 flex items-center justify-center overflow-hidden bg-slate-950/60 p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="Create offline order">
+          <div className="relative mx-auto flex h-[calc(100dvh-1rem)] w-full max-w-4xl flex-col sm:h-[calc(100dvh-2rem)]">
+            <button
+              type="button"
+              onClick={() => setIsOfflineOrderFormOpen(false)}
+              aria-label="Close offline order form"
+              className="absolute right-3 top-3 z-20 inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/30 bg-white/10 px-3 text-xs font-bold text-white shadow-md backdrop-blur transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#561269] active:scale-95"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+              Close
+            </button>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-2xl">
+              <AdminOfflineOrdersTab onOrderCreated={(orderId) => {
+                setIsOfflineOrderFormOpen(false);
+                setViewMode('orders');
+                setFilter('all');
+                setSearchQuery('');
+                showToast('Order Created', `Order ${orderId} created and ready for seller assignment.`, 'success');
+              }} />
             </div>
-            <AdminOfflineOrdersTab onViewOrders={() => {
-              setIsOfflineOrderFormOpen(false);
-              setViewMode('orders');
-              setFilter('all');
-            }} />
           </div>
         </div>
       )}

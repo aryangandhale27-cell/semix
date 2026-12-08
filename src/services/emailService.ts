@@ -33,6 +33,16 @@ const APP_URL = window.location.origin;
  */
 const BRAND_PRIMARY = '#561269';
 const BRAND_ACCENT = '#7e22ce';
+const HTML_ENTITIES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+const escapeHtml = (value: string): string =>
+  value.replace(/[&<>"']/g, (character) => HTML_ENTITIES[character]);
 
 /**
  * Generates an attractive, responsive HTML Email for Customer Order Confirmation
@@ -41,6 +51,7 @@ export function generateCustomerOrderEmailHtml(order: Order): string {
   const customerName = order.customer.fullName || 'Valued Maker';
   const finalTotal = order.finalTotal !== undefined ? order.finalTotal : order.totalAmount;
   const isCod = order.paymentMethod === 'COD';
+  const showItemPrices = !order.isOfflineOrder || order.items.some((item) => item.price > 0);
   const orderDate = new Date(order.createdAt).toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
@@ -136,7 +147,7 @@ export function generateCustomerOrderEmailHtml(order: Order): string {
                   <tr style="border-bottom: 1px solid #e2e8f0;">
                     <th align="left" style="padding: 10px 0; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Component Details</th>
                     <th align="center" style="padding: 10px 12px; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Qty</th>
-                    <th align="right" style="padding: 10px 0; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Price</th>
+                    ${showItemPrices ? '<th align="right" style="padding: 10px 0; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase;">Price</th>' : ''}
                   </tr>
                 </thead>
                 <tbody>
@@ -145,19 +156,17 @@ export function generateCustomerOrderEmailHtml(order: Order): string {
                       (item) => `
                     <tr style="border-bottom: 1px solid #f1f5f9;">
                       <td style="padding: 14px 0; vertical-align: top;">
-                        <div style="font-size: 14px; font-weight: 600; color: #0f172a; line-height: 1.4;">${item.name}</div>
+                        <div style="font-size: 14px; font-weight: 600; color: #0f172a; line-height: 1.4;">${escapeHtml(item.name)}</div>
                         ${
                           item.sku
-                            ? `<span style="display: inline-block; font-size: 11px; font-family: monospace; color: #64748b; background-color: #f1f5f9; padding: 2px 6px; border-radius: 4px; margin-top: 4px;">SKU: ${item.sku}</span>`
+                            ? `<span style="display: inline-block; font-size: 11px; font-family: monospace; color: #64748b; background-color: #f1f5f9; padding: 2px 6px; border-radius: 4px; margin-top: 4px;">SKU: ${escapeHtml(item.sku)}</span>`
                             : ''
                         }
                       </td>
                       <td align="center" style="padding: 14px 12px; font-size: 13px; font-weight: 600; color: #334155; vertical-align: top;">
                         ${item.quantity}
                       </td>
-                      <td align="right" style="padding: 14px 0; font-size: 14px; font-weight: 700; color: #0f172a; font-family: monospace; vertical-align: top;">
-                        ₹${(item.price * item.quantity).toLocaleString('en-IN')}
-                      </td>
+                      ${showItemPrices && (!order.isOfflineOrder || item.price > 0) ? `<td align="right" style="padding: 14px 0; font-size: 14px; font-weight: 700; color: #0f172a; font-family: monospace; vertical-align: top;">₹${(item.price * item.quantity).toLocaleString('en-IN')}</td>` : ''}
                     </tr>
                   `
                     )
@@ -275,6 +284,7 @@ export function generateCustomerOrderEmailHtml(order: Order): string {
 export function generateAdminOrderAlertHtml(order: Order): string {
   const finalTotal = order.finalTotal !== undefined ? order.finalTotal : order.totalAmount;
   const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
+  const showItemPrices = !order.isOfflineOrder || order.items.some((item) => item.price > 0);
 
   return `
 <!DOCTYPE html>
@@ -347,12 +357,10 @@ export function generateAdminOrderAlertHtml(order: Order): string {
                     (item) => `
                   <tr style="border-bottom: 1px solid #f1f5f9;">
                     <td style="padding: 8px 0; font-size: 13px; color: #0f172a;">
-                      <strong>${item.quantity}x</strong> ${item.name}
-                      <span style="color: #64748b; font-family: monospace; font-size: 11px; margin-left: 6px;">[${item.sku}]</span>
+                      <strong>${item.quantity}x</strong> ${escapeHtml(item.name)}
+                      ${item.sku ? `<span style="color: #64748b; font-family: monospace; font-size: 11px; margin-left: 6px;">[${escapeHtml(item.sku)}]</span>` : ''}
                     </td>
-                    <td align="right" style="padding: 8px 0; font-size: 13px; font-weight: 700; font-family: monospace;">
-                      ₹${(item.price * item.quantity).toLocaleString('en-IN')}
-                    </td>
+                    ${showItemPrices && (!order.isOfflineOrder || item.price > 0) ? `<td align="right" style="padding: 8px 0; font-size: 13px; font-weight: 700; font-family: monospace;">₹${(item.price * item.quantity).toLocaleString('en-IN')}</td>` : ''}
                   </tr>
                 `
                   )
@@ -462,8 +470,8 @@ export function generateSellerAssignmentEmailHtml(
                       (item) => `
                     <tr style="border-bottom: 1px solid #f1f5f9;">
                       <td style="padding: 12px 14px; font-size: 13px; color: #0f172a;">
-                        <strong>${item.name}</strong><br/>
-                        <span style="font-family: monospace; font-size: 11px; color: #64748b;">SKU: ${item.sku || 'N/A'}</span>
+                        <strong>${escapeHtml(item.name)}</strong>
+                        ${item.sku ? `<br/><span style="font-family: monospace; font-size: 11px; color: #64748b;">SKU: ${escapeHtml(item.sku)}</span>` : ''}
                       </td>
                       <td align="center" style="padding: 12px 14px; font-size: 15px; font-weight: 800; color: #0f172a; font-family: monospace;">
                         ${item.quantity}

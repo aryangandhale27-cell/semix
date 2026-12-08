@@ -27,6 +27,7 @@ import {
   Maximize2,
   Trash2,
   Edit3,
+  LayoutDashboard,
   ShieldAlert,
   X,
   Share2,
@@ -373,7 +374,7 @@ export const ProductDetailPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-6 space-y-4 sm:space-y-6 relative">
+    <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-6 space-y-3 sm:space-y-6 relative">
       {cartBurst && (
         <motion.div
           initial={{ opacity: 1, scale: 1, x: cartBurst.x, y: cartBurst.y, rotate: 0 }}
@@ -389,7 +390,7 @@ export const ProductDetailPage: React.FC = () => {
       )}
       {/* Admin / Team Staff Quick Management Bar */}
       {(user?.role === 'admin' || user?.role === 'team') && (
-        <div className="bg-gradient-to-r from-[#561269] to-[#3b0b49] text-white p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-md flex items-center justify-between flex-wrap gap-2 sm:gap-3 border border-purple-800">
+        <div className="bg-gradient-to-r from-[#561269] to-[#3b0b49] text-white p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-md flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 border border-purple-800">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-[#FF6B00]">
               <ShieldAlert className="w-4 h-4" />
@@ -407,12 +408,12 @@ export const ProductDetailPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <HomepageSectionActions product={product} />
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+            <HomepageSectionActions product={product} className="shrink-0" />
             <button
               type="button"
               onClick={() => setIsEditModalOpen(true)}
-              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="min-h-10 shrink-0 whitespace-nowrap px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5 text-[#FF6B00]" />
               <span>Edit Product</span>
@@ -420,17 +421,18 @@ export const ProductDetailPage: React.FC = () => {
 
             <Link
               to={user.role === 'admin' ? '/admin' : '/team'}
-              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors flex items-center gap-1.5"
+              className="min-h-10 shrink-0 whitespace-nowrap px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors flex items-center gap-1.5"
             >
-              <Edit3 className="w-3.5 h-3.5 text-[#FF6B00]" />
-              <span>Open in {user.role === 'admin' ? 'Admin' : 'Team'} Dashboard</span>
+              <LayoutDashboard className="w-3.5 h-3.5 text-[#FF6B00]" />
+              <span className="sm:hidden">Dashboard</span>
+              <span className="hidden sm:inline">Open in {user.role === 'admin' ? 'Admin' : 'Team'} Dashboard</span>
             </Link>
 
             <button
               type="button"
               id="admin-delete-product-btn"
               onClick={() => setIsDeleteModalOpen(true)}
-              className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="min-h-10 shrink-0 whitespace-nowrap px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete Product</span>
@@ -453,11 +455,11 @@ export const ProductDetailPage: React.FC = () => {
       </nav>
 
       {/* Main Product Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-8 items-start">
         {/* Left Image Gallery */}
-        <div className="lg:col-span-5 space-y-3 sm:space-y-4">
+        <div className="lg:col-span-5 space-y-2 sm:space-y-4">
           <div
-            className="group touch-pan-y bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl p-2.5 sm:p-5 relative overflow-hidden aspect-[4/3] sm:aspect-square flex items-center justify-center lg:max-w-[420px] lg:mx-auto"
+            className="group touch-pan-y bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl p-2.5 sm:p-5 relative overflow-hidden h-48 aspect-auto sm:h-auto sm:aspect-square flex items-center justify-center lg:max-w-[420px] lg:mx-auto"
             onTouchStart={handleGalleryTouchStart}
             onTouchEnd={handleGalleryTouchEnd}
             onTouchCancel={() => { galleryTouchStart.current = null; }}
@@ -539,7 +541,7 @@ export const ProductDetailPage: React.FC = () => {
 
           {/* Thumbnails list */}
           {images.length > 1 && (
-            <div className="flex gap-2.5 justify-center overflow-x-auto py-1 px-2">
+            <div className="flex gap-2 sm:gap-2.5 justify-center overflow-x-auto py-0.5 sm:py-1 px-2">
               {images.map((img, idx) => {
                 const isActive = selectedImgIdx === idx;
                 return (
@@ -547,7 +549,7 @@ export const ProductDetailPage: React.FC = () => {
                     key={idx}
                     type="button"
                     onClick={() => setSelectedImgIdx(idx)}
-                    className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-lg sm:rounded-xl border-2 overflow-hidden p-1 bg-white cursor-pointer transition-all shrink-0 ${
+                    className={`relative w-12 h-12 sm:w-16 sm:h-16 rounded-lg sm:rounded-xl border-2 overflow-hidden p-1 bg-white cursor-pointer transition-all shrink-0 ${
                       isActive
                         ? 'border-[#FF6B00] ring-2 ring-[#FF6B00]/30 scale-105 shadow-sm'
                         : 'border-slate-200 hover:border-slate-300 opacity-70 hover:opacity-100'
@@ -566,21 +568,21 @@ export const ProductDetailPage: React.FC = () => {
           )}
 
           {/* Verification Badges */}
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 grid grid-cols-2 gap-2 sm:gap-3 text-[11px] sm:text-xs text-slate-700">
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-2 sm:p-4 grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-3 text-[10px] sm:text-xs text-slate-700">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 shrink-0" />
               <span>100% Genuine Silicon</span>
             </div>
             <div className="flex items-center gap-2">
-              <Truck className="w-4 h-4 text-cyan-600 shrink-0" />
+              <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-600 shrink-0" />
               <span>ESD Sealed Packing</span>
             </div>
             <div className="flex items-center gap-2">
-              <RotateCcw className="w-4 h-4 text-purple-600 shrink-0" />
+              <RotateCcw className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-600 shrink-0" />
               <span>7-Day Replacement</span>
             </div>
             <div className="flex items-center gap-2">
-              <Boxes className="w-4 h-4 text-[#FF6B00] shrink-0" />
+              <Boxes className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FF6B00] shrink-0" />
               <span>Bin: {product.locationBin}</span>
             </div>
           </div>
