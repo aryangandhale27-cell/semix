@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { Product } from '../../types';
 import { useApp } from '../../context/AppContext';
 import { HomepageSectionActions } from './HomepageSectionActions';
+import { trackOutOfStockInteraction, trackSelectItem } from '../../services/analyticsService';
 import { 
   ShoppingCart, 
   Heart, 
@@ -24,6 +25,9 @@ interface ProductCardProps {
   onQuickView?: (product: Product) => void;
   compact?: boolean;
   priority?: boolean;
+  itemListId?: string;
+  itemListName?: string;
+  index?: number;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ 
@@ -31,6 +35,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   onQuickView, 
   compact = false,
   priority = false,
+  itemListId,
+  itemListName,
+  index,
 }) => {
   const { 
     addToCart, 
@@ -87,7 +94,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const handleQuickViewClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    trackSelectItem(product, itemListId, itemListName, index);
+    trackOutOfStockInteraction(product, 'select');
     if (onQuickView) onQuickView(product);
+  };
+
+  const handleProductSelection = () => {
+    trackSelectItem(product, itemListId, itemListName, index);
+    trackOutOfStockInteraction(product, 'select');
   };
 
   const inWish = isInWishlist(product.id);
@@ -180,6 +194,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       {/* Image Thumbnail - square on mobile, 4/3 on tablet/desktop */}
       <Link
         to={`/product/${product.id}`}
+        onClick={handleProductSelection}
         onPointerEnter={prefetchProductDetailPage}
         onPointerDown={prefetchProductDetailPage}
         onFocus={prefetchProductDetailPage}
@@ -218,6 +233,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           {/* Product Title */}
           <Link
             to={`/product/${product.id}`}
+            onClick={handleProductSelection}
             onPointerEnter={prefetchProductDetailPage}
             onPointerDown={prefetchProductDetailPage}
             onFocus={prefetchProductDetailPage}

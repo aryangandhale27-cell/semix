@@ -6,6 +6,7 @@ import { ExploreCategories } from '../../components/home/ExploreCategories';
 import { QuickViewModal } from '../../components/common/QuickViewModal';
 import { Product, HomepageBanner } from '../../types';
 import { fetchFlaggedProductsFromFirestore, HOMEPAGE_SECTION_LIMITS } from '../../services/firebaseService';
+import { trackViewItemList } from '../../services/analyticsService';
 import { 
   ArrowRight, 
   Sparkles, 
@@ -28,6 +29,7 @@ export const HomePage: React.FC = () => {
   const [isHovered, setIsHovered] = useState(false);
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const [newArrivals, setNewArrivals] = useState<Product[]>([]);
+  const trackedListSignatures = useRef(new Set<string>());
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const isSwiping = useRef(false);
 
@@ -49,6 +51,21 @@ export const HomePage: React.FC = () => {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    const lists = [
+      { id: 'best_sellers', name: 'Trending & Best Sellers', products: bestSellers },
+      { id: 'new_arrivals', name: 'New Arrivals', products: newArrivals },
+    ];
+
+    lists.forEach(({ id, name, products }) => {
+      if (products.length === 0) return;
+      const signature = `${id}:${products.map((product) => product.id).join('|')}`;
+      if (trackedListSignatures.current.has(signature)) return;
+      trackedListSignatures.current.add(signature);
+      trackViewItemList(products, id, name);
+    });
+  }, [bestSellers, newArrivals]);
 
   // Active banners from AppContext (synced with Firestore & local persistence)
   const activeBanners: HomepageBanner[] = (banners || []).filter(
@@ -263,6 +280,9 @@ export const HomePage: React.FC = () => {
               key={product.id}
               product={product}
               priority={index < 4}
+              itemListId="best_sellers"
+              itemListName="Trending & Best Sellers"
+              index={index}
               onQuickView={(p) => setQuickViewProduct(p)}
             />
           ))}
@@ -297,6 +317,9 @@ export const HomePage: React.FC = () => {
               key={product.id}
               product={product}
               priority={index < 2}
+              itemListId="new_arrivals"
+              itemListName="New Arrivals"
+              index={index}
               onQuickView={(p) => setQuickViewProduct(p)}
             />
           ))}

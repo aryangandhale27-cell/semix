@@ -18,6 +18,7 @@ import { searchProductsPageFromFirestore, type ProductSearchPage } from '../../s
 import { recordSearchQuery } from '../../services/searchConfig';
 import { Product } from '../../types';
 import { SearchResult } from '../../services/searchEngine';
+import { trackSearch } from '../../services/analyticsService';
 
 interface SearchAutocompleteProps {
   isMobile?: boolean;
@@ -144,6 +145,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
       searchResult?.normalizedQuery || q.toLowerCase(),
       searchResult?.total || 0
     );
+    trackSearch(q, searchResult?.total);
 
     if (onSearchSubmit) {
       onSearchSubmit(q, cat);
@@ -163,6 +165,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
   };
 
   const handleProductSelect = (product: Product) => {
+    trackSearch(inputValue, searchResult?.total);
     recordSearchQuery(
       inputValue,
       searchResult?.normalizedQuery || inputValue.toLowerCase(),

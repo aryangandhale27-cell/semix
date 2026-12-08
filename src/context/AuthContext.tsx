@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { AccountStatus, AuthUser, UserRole, CreateUserPayload } from '../types';
+import { trackAuthSuccess } from '../services/analyticsService';
 import { useApp } from './AppContext';
 import { 
   auth, 
@@ -454,6 +455,7 @@ const [usersLoaded, setUsersLoaded] = useState(false);
             `Signed in via Firebase Auth (${authPayload.role.toUpperCase()})`,
             'success'
           );
+          trackAuthSuccess('login', authPayload.role, 'email');
           return { success: true, role: authPayload.role };
         }
       } catch (createAuthError: any) {
@@ -525,6 +527,7 @@ setAuthNoticeMessage(null);
           `Signed in via Firebase Auth (${authPayload.role.toUpperCase()})`,
           'success'
         );
+        trackAuthSuccess('login', assignedRole, 'email');
         return { success: true, role: assignedRole };
       }
     } catch (fbErr: any) {
@@ -619,6 +622,7 @@ setAuthNoticeMessage(null);
       setIsAuthModalOpen(false);
       setAuthNoticeMessage(null);
       syncUserToFirestore(authPayload).catch(() => {});
+      trackAuthSuccess('login', authPayload.role, 'email');
       return { success: true, role: authPayload.role };
     }
 
@@ -684,6 +688,7 @@ setAuthNoticeMessage(null);
         'success'
       );
 
+      trackAuthSuccess('login', assignedRole, 'google');
       return { success: true, role: assignedRole };
     } catch (error: any) {
       console.error('Google Sign-In failed:', error);
@@ -772,6 +777,7 @@ setAuthNoticeMessage(null);
       'success'
     );
 
+    trackAuthSuccess('sign_up', 'customer', 'email');
     return { success: true };
   };
 

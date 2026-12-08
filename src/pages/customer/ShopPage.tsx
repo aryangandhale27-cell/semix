@@ -5,6 +5,12 @@ import { ProductCard } from '../../components/common/ProductCard';
 import { QuickViewModal } from '../../components/common/QuickViewModal';
 import { Product } from '../../types';
 import {
+  trackCategoryView,
+  trackOutOfStockInteraction,
+  trackSelectItem,
+  trackViewItemList
+} from '../../services/analyticsService';
+import {
   fetchProductsPageFromFirestore,
   searchProductsPageFromFirestore,
   ProductPageCursor,
@@ -61,12 +67,16 @@ export const ShopPage: React.FC = () => {
   const [hasMoreProducts, setHasMoreProducts] = useState(false);
   const [totalSearchResults, setTotalSearchResults] = useState<number | null>(null);
   const [isPageLoading, setIsPageLoading] = useState(true);
+  const [loadedCatalogKey, setLoadedCatalogKey] = useState<string | null>(null);
   const [pageError, setPageError] = useState<string | null>(null);
   const pageRequestId = React.useRef(0);
   const pageScrollPending = React.useRef(false);
   const resultsHeadingRef = React.useRef<HTMLHeadingElement>(null);
+  const trackedListKey = React.useRef<string | null>(null);
+  const lastTrackedCategory = React.useRef<string | null>(null);
   const pageProducts = productPages[currentPage - 1] || [];
   const featuredProducts = searchQuery.trim() ? null : products;
+  const currentCatalogKey = `${searchQuery}\u001f${selectedCategory}\u001f${sortBy}`;
 
   // Sync URL search params
   useEffect(() => {
@@ -197,6 +207,7 @@ export const ShopPage: React.FC = () => {
     const requestId = ++pageRequestId.current;
     let isCurrent = true;
     setIsPageLoading(true);
+    setLoadedCatalogKey(null);
     setPageError(null);
     setTotalSearchResults(null);
     setCurrentPage(1);
@@ -210,6 +221,7 @@ export const ShopPage: React.FC = () => {
             selectedCategory === 'All' || product.category === selectedCategory
           );
           setProductPages([matchingProducts]);
+          setLoadedCatalogKey(currentCatalogKey);
           setPageCursors([null, result.nextCursor]);
           setHasMoreProducts(result.hasMore);
           setTotalSearchResults(selectedCategory === 'All' ? result.total : null);
@@ -217,6 +229,7 @@ export const ShopPage: React.FC = () => {
           const firstPage = featuredProducts.slice(0, PAGE_SIZE);
           const last = firstPage[firstPage.length - 1];
           setProductPages([firstPage]);
+          setLoadedCatalogKey(currentCatalogKey);
           setTotalSearchResults(null);
           setPageCursors([
             null,
@@ -231,6 +244,7 @@ export const ShopPage: React.FC = () => {
           });
           if (!isCurrent) return;
           setProductPages([result.products]);
+          setLoadedCatalogKey(currentCatalogKey);
           setTotalSearchResults(null);
           setPageCursors([null, result.nextCursor]);
           setHasMoreProducts(result.hasMore);
@@ -253,7 +267,7 @@ export const ShopPage: React.FC = () => {
       isCurrent = false;
       if (pageRequestId.current === requestId) pageRequestId.current += 1;
     };
-  }, [featuredProducts, searchQuery, selectedCategory, sortBy]);
+  }, [currentCatalogKey, featuredProducts, searchQuery, selectedCategory, sortBy]);
 
   const filteredProducts = useMemo(() => {
     const filtered = pageProducts.filter((product) => {
@@ -299,6 +313,48 @@ export const ShopPage: React.FC = () => {
   const firstVisibleProduct = filteredProducts.length === 0 ? 0 : (activePage - 1) * productsPerPage + 1;
   const lastVisibleProduct = firstVisibleProduct === 0 ? 0 : firstVisibleProduct + filteredProducts.length - 1;
   const visibleProducts = filteredProducts;
+  const recognizedCategory = categories.find((category) => category.name === selectedCategory);
+  const itemListId = searchQuery.trim()
+    ? 'search_results'
+    : recognizedCategory
+      ? `category_${recognizedCategory.id}`
+      : 'shop_catalogue';
+  const itemListName = searchQuery.trim()
+    ? 'Search results'
+    : recognizedCategory
+      ? `${recognizedCategory.name} products`
+      : 'Shop catalogue';
+  const currentListKey = `${itemListId}|${currentPage}|${visibleProducts.map((product) => product.id).join('|')}`;
+
+  useEffect(() => {
+    if (selectedCategory === 'All') {
+      lastTrackedCategory.current = null;
+      return;
+    }
+
+    if (!recognizedCategory || lastTrackedCategory.current === recognizedCategory.name) return;
+    lastTrackedCategory.current = recognizedCategory.name;
+    trackCategoryView(recognizedCategory.name);
+  }, [recognizedCategory, selectedCategory]);
+
+  useEffect(() => {
+    if (
+      isPageLoading ||
+      loadedCatalogKey !== currentCatalogKey ||
+      visibleProducts.length === 0 ||
+      trackedListKey.current === currentListKey
+    ) return;
+    trackedListKey.current = currentListKey;
+    trackViewItemList(visibleProducts, itemListId, itemListName);
+  }, [
+    currentCatalogKey,
+    currentListKey,
+    isPageLoading,
+    itemListId,
+    itemListName,
+    loadedCatalogKey,
+    visibleProducts,
+  ]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -740,6 +796,9 @@ export const ShopPage: React.FC = () => {
                   key={product.id}
                   product={product}
                   priority={activePage === 1 && index < 4}
+                  itemListId={itemListId}
+                  itemListName={itemListName}
+                  index={index}
                   onQuickView={(p) => setQuickViewProduct(p)}
                 />
               ))}
@@ -783,7 +842,11 @@ export const ShopPage: React.FC = () => {
                       <span className="text-[10px] text-slate-400 block">+18% GST</span>
                     </div>
                     <button
-                      onClick={() => setQuickViewProduct(product)}
+                      onClick={() => {
+                        trackSelectItem(product, itemListId, itemListName, index);
+                        trackOutOfStockInteraction(product, 'select');
+                        setQuickViewProduct(product);
+                      }}
                       className="bg-[#561269] text-white text-xs font-bold px-4 py-2 rounded-lg hover:bg-[#460e56]"
                     >
                       View Specs

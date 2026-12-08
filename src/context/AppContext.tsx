@@ -71,6 +71,11 @@ import { logActivity, recordActivityLog } from '../services/auditService';
 import { auth, onAuthStateChanged, testFirestoreConnection } from '../lib/firebase';
 import { saveUserAppState, subscribeToUserAppState } from '../services/userStateService';
 import { uploadImageDataUrl } from '../services/storageService';
+import {
+  trackAddToCart,
+  trackCouponApplied,
+  trackRemoveFromCart
+} from '../services/analyticsService';
 
 const APP_DATA_CACHE_KEYS = {
   categories: 'semix-cache-categories-v1',
@@ -1006,6 +1011,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addToCart = (product: Product, quantity = 1) => {
+    const existingItem = cart.find((item) => item.product.id === product.id);
+    const nextQuantity = (existingItem?.quantity || 0) + quantity;
+    trackAddToCart(product, quantity, calculateAppliedPrice(product, nextQuantity));
+
     setCart((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
@@ -1041,6 +1050,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const removeFromCart = (productId: string) => {
+    const itemToRemove = cart.find((item) => item.product.id === productId);
+    if (itemToRemove) trackRemoveFromCart(itemToRemove);
     setCart((prev) => prev.filter((item) => item.product.id !== productId));
     showToast('Item Removed', 'Product removed from your cart', 'info');
   };
@@ -1083,6 +1094,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (res.isValid && res.coupon) {
       setAppliedCoupon(res.coupon);
       setCouponDiscount(res.discount);
+      trackCouponApplied(res.coupon.code, res.discount, cartSubtotal);
       showToast(
         'Coupon Applied!',
         `Voucher ${res.coupon.code} applied. Saved ₹${Math.round(res.discount).toLocaleString('en-IN')}`,

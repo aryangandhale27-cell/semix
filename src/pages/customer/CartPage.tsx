@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
+import { trackViewCart } from '../../services/analyticsService';
 import { 
   ShoppingCart, 
   Trash2, 
@@ -64,6 +65,13 @@ export const CartPage: React.FC = () => {
   const shippingFee = cart.length === 0 || isFreeShipping ? 0 : 70;
   const grandTotal = taxableAmount + shippingFee;
   const amountNeededForFreeShipping = Math.max(0, 500 - taxableAmount);
+  const cartViewTracked = useRef(false);
+
+  useEffect(() => {
+    if (cart.length === 0 || cartViewTracked.current) return;
+    cartViewTracked.current = true;
+    trackViewCart(cart, taxableAmount, appliedCoupon?.code);
+  }, [appliedCoupon?.code, cart, taxableAmount]);
 
   if (cart.length === 0) {
     return (

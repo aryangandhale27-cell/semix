@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
@@ -32,6 +32,12 @@ import {
 } from 'lucide-react';
 import { EmailPreviewModal } from '../../components/common/EmailPreviewModal';
 import { getLocalSentEmails, getGmailComposeUrl } from '../../services/emailService';
+import {
+  trackAddPaymentInfo,
+  trackAddShippingInfo,
+  trackBeginCheckout,
+  trackPurchase
+} from '../../services/analyticsService';
 
 declare global {
   interface Window {
@@ -88,6 +94,7 @@ export const CheckoutPage: React.FC = () => {
   const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
   const [orderError, setOrderError] = useState<string | null>(null);
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const checkoutViewTracked = useRef(false);
 
   // Coupon checkout interaction
   const [couponInput, setCouponInput] = useState('');
@@ -111,6 +118,12 @@ export const CheckoutPage: React.FC = () => {
     ? 'Cash on Delivery is unavailable because your cart contains a product that requires prepaid payment.'
     : `Cash on Delivery is only available for orders above ₹300 (current subtotal: ₹${cartSubtotal.toFixed(0)}).`;
   const amountNeededForFreeShipping = Math.max(0, 500 - taxableAmount);
+
+  useEffect(() => {
+    if (cart.length === 0 || checkoutViewTracked.current) return;
+    checkoutViewTracked.current = true;
+    trackBeginCheckout(cart, taxableAmount, shippingFee, tax, appliedCoupon?.code);
+  }, [appliedCoupon?.code, cart, shippingFee, tax, taxableAmount]);
 
   useEffect(() => {
     if (confirmedOrderId) {
@@ -187,6 +200,8 @@ export const CheckoutPage: React.FC = () => {
       return;
     }
 
+    trackAddShippingInfo(cart, taxableAmount, shippingFee, tax, appliedCoupon?.code);
+    trackAddPaymentInfo(cart, taxableAmount, paymentMethod, appliedCoupon?.code);
     setIsProcessing(true);
 
     try {
@@ -199,7 +214,7 @@ export const CheckoutPage: React.FC = () => {
         image: item.product.image
       }));
 
-      const finalizeOrder = async () => {
+      const finalizeOrder = async (isTestTransaction = false) => {
         const result = await placeOrderWithCoupon(
           {
             customer: address,
@@ -228,6 +243,7 @@ export const CheckoutPage: React.FC = () => {
           throw new Error(result.error || 'Order placement blocked due to coupon validation error.');
         }
 
+        trackPurchase(result.order, isTestTransaction);
         setConfirmedOrderId(result.order.id);
         confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
         showToast(
@@ -277,7 +293,7 @@ export const CheckoutPage: React.FC = () => {
             if (!verifyResponse.ok || !verifyPayload.success) {
               throw new Error(verifyPayload.error || 'Razorpay payment verification failed.');
             }
-            await finalizeOrder();
+            await finalizeOrder(/^rzp_test_/i.test(String(orderPayload.keyId || '')));
           } catch (err: any) {
             setOrderError(err.message || 'Payment verification failed.');
             showToast('Payment Not Confirmed', err.message || 'Payment verification failed.', 'error');

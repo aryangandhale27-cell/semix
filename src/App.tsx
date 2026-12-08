@@ -11,6 +11,9 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ToastContainer } from './components/common/Toast';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
+import { AnalyticsConsentBanner } from './components/common/AnalyticsConsentBanner';
+import { useAuth } from './context/AuthContext';
+import { setAnalyticsSession, trackPageView } from './services/analyticsService';
 
 // Lazy-loaded Pages (Code-Split for Mobile)
 const HomePage = lazy(() => import('./pages/customer/HomePage').then((module) => ({ default: module.HomePage })));
@@ -25,6 +28,7 @@ const BulkEnquiryPage = lazy(() => import('./pages/customer/BulkEnquiryPage').th
 const UploadElectronicsListPage = lazy(() => import('./pages/customer/UploadElectronicsListPage').then((module) => ({ default: module.UploadElectronicsListPage })));
 const ContactPage = lazy(() => import('./pages/customer/ContactPage').then((module) => ({ default: module.ContactPage })));
 const ReturnPolicyPage = lazy(() => import('./pages/customer/ReturnPolicyPage').then((module) => ({ default: module.ReturnPolicyPage })));
+const WebsitePoliciesPage = lazy(() => import('./pages/customer/WebsitePoliciesPage').then((module) => ({ default: module.WebsitePoliciesPage })));
 const CustomerDashboardPage = lazy(() => import('./pages/customer/CustomerDashboardPage').then((module) => ({ default: module.CustomerDashboardPage })));
 const TeamPortalPage = lazy(() => import('./pages/team/TeamPortalPage').then((module) => ({ default: module.TeamPortalPage })));
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then((module) => ({ default: module.AdminDashboardPage })));
@@ -100,6 +104,7 @@ function AnimatedRoutes() {
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/about" element={<ContactPage />} />
             <Route path="/return-policy" element={<ReturnPolicyPage />} />
+            <Route path="/website-policies" element={<WebsitePoliciesPage />} />
 
             {/* Protected Customer Dashboard */}
             <Route 
@@ -202,6 +207,17 @@ function AnimatedRoutes() {
 }
 
 function AppContent({ loadDeferredOverlays }: { loadDeferredOverlays: boolean }) {
+  const location = useLocation();
+  const { authReady, role } = useAuth();
+
+  useEffect(() => {
+    setAnalyticsSession(authReady, role);
+  }, [authReady, role]);
+
+  useEffect(() => {
+    trackPageView(location.pathname);
+  }, [location.pathname, authReady, role]);
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900 font-sans antialiased selection:bg-[#FF6B00] selection:text-white">
         <TopUtilityBar />
@@ -215,6 +231,7 @@ function AppContent({ loadDeferredOverlays }: { loadDeferredOverlays: boolean })
         <Footer />
 
         <ToastContainer />
+        <AnalyticsConsentBanner />
 
         {loadDeferredOverlays && (
           <Suspense fallback={null}>

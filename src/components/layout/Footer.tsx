@@ -12,9 +12,7 @@ import {
   Headphones
 } from 'lucide-react';
 import { SemixLabsLogo } from '../common/SemixLabsLogo';
-
-// External Privacy Policy / Document Link (opens in a new tab with target="_blank" rel="noopener noreferrer")
-export const PRIVACY_POLICY_URL = 'https://udyamregistration.gov.in';
+import { openAnalyticsPreferences } from '../../services/analyticsService';
 
 const PAYMENT_METHODS = [
   { name: 'UPI', className: 'font-black italic tracking-tight text-slate-300' },
@@ -159,17 +157,24 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                {/* Privacy Policy external link with target="_blank" rel="noopener noreferrer" */}
-                <a 
-                  href={PRIVACY_POLICY_URL}
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="footer-link text-slate-400 hover:text-[#c084fc] transition-colors inline-flex items-center gap-1.5 group/privacy"
+                <Link
+                  to="/website-policies"
+                  className="footer-link text-slate-400 hover:text-[#c084fc] transition-colors block"
                 >
-                  <span>Privacy Policy</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#a855f7] opacity-70 group-hover/privacy:opacity-100 group-hover/privacy:translate-x-0.5 group-hover/privacy:-translate-y-0.5 transition-all" />
-                </a>
+                  Website Policies
+                </Link>
               </li>
+              {import.meta.env.PROD && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={openAnalyticsPreferences}
+                    className="footer-link text-slate-400 hover:text-[#c084fc] transition-colors"
+                  >
+                    Cookie Settings
+                  </button>
+                </li>
+              )}
               <li>
                 <Link to="/contact" className="footer-link text-slate-400 hover:text-[#c084fc] transition-colors block">
                   Terms & Conditions
@@ -307,15 +312,12 @@ export const Footer: React.FC = () => {
             © 2026 <strong className="text-slate-300 font-medium">SEMIX LABS</strong>. All Rights Reserved.
           </p>
           <div className="flex items-center gap-6 text-slate-500">
-            <a 
-              href={PRIVACY_POLICY_URL} 
-              target="_blank" 
-              rel="noopener noreferrer" 
+            <Link
+              to="/website-policies"
               className="hover:text-slate-300 transition-colors inline-flex items-center gap-1"
             >
               <span>Privacy</span>
-              <ArrowUpRight className="w-3 h-3 text-[#a855f7] opacity-60" />
-            </a>
+            </Link>
             <span>•</span>
             <Link to="/contact" className="hover:text-slate-300 transition-colors">Terms</Link>
             <span>•</span>

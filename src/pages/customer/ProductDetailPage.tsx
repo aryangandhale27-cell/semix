@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Product } from '../../types';
 import { ProductCard } from '../../components/common/ProductCard';
 import { HomepageSectionActions } from '../../components/common/HomepageSectionActions';
+import { trackOutOfStockInteraction, trackViewItem } from '../../services/analyticsService';
 import { 
   ShoppingCart, 
   ShoppingBag,
@@ -108,6 +109,14 @@ export const ProductDetailPage: React.FC = () => {
   const lightboxHistoryPushed = useRef(false);
   const galleryTouchStart = useRef<{ x: number; y: number } | null>(null);
   const suppressGalleryClickUntil = useRef(0);
+  const viewedProductId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!product || viewedProductId.current === product.id) return;
+    viewedProductId.current = product.id;
+    trackViewItem(product);
+    trackOutOfStockInteraction(product, 'view');
+  }, [product]);
 
   const handleGalleryTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
     if (event.touches.length !== 1) {
