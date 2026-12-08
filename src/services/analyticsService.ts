@@ -3,7 +3,6 @@ import type { CartItem, Order, Product, UserRole } from '../types';
 const MEASUREMENT_ID = 'G-J1WT41Y4S4';
 const CONSENT_STORAGE_KEY = 'semix-analytics-consent-v1';
 const PURCHASE_STORAGE_PREFIX = 'semix-ga4-purchase-';
-const PRIVACY_PREFERENCES_EVENT = 'semix:open-analytics-preferences';
 
 type AnalyticsConsent = 'granted' | 'denied';
 type AnalyticsItem = Record<string, string | number | undefined>;
@@ -11,7 +10,7 @@ type AnalyticsParameters = Record<string, unknown>;
 
 declare global {
   interface Window {
-    dataLayer?: unknown[][];
+    dataLayer?: ArrayLike<unknown>[];
     gtag?: (...args: unknown[]) => void;
   }
 }
@@ -111,8 +110,8 @@ function initializeGoogleTag(roleOverride?: UserRole): boolean {
   if (!tagInitialized) {
     const dataLayer = window.dataLayer || [];
     window.dataLayer = dataLayer;
-    window.gtag = (...args: unknown[]) => {
-      dataLayer.push(args);
+    window.gtag = function gtag(): void {
+      dataLayer.push(arguments);
     };
 
     window.gtag('consent', 'default', {
@@ -225,23 +224,6 @@ function validNumber(value: number | undefined): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 }
 
-export function getAnalyticsConsent(): AnalyticsConsent | null {
-  return consent;
-}
-
-export function setAnalyticsConsent(nextConsent: AnalyticsConsent): void {
-  consent = nextConsent;
-  try {
-    window.localStorage.setItem(CONSENT_STORAGE_KEY, nextConsent);
-  } catch (error) {
-    console.warn('[Analytics] Could not store analytics consent:', error);
-  }
-
-  window.gtag?.('consent', 'update', { analytics_storage: nextConsent });
-  if (nextConsent === 'denied') return;
-  sendCurrentPageView();
-}
-
 export function setAnalyticsSession(ready: boolean, role: UserRole | null): void {
   sessionReady = ready;
   sessionRole = role;
@@ -255,16 +237,6 @@ export function setAnalyticsSession(ready: boolean, role: UserRole | null): void
 export function trackPageView(pathname: string): void {
   currentPagePath = pathname;
   sendCurrentPageView();
-}
-
-export function openAnalyticsPreferences(): void {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new Event(PRIVACY_PREFERENCES_EVENT));
-  }
-}
-
-export function analyticsPreferencesEventName(): string {
-  return PRIVACY_PREFERENCES_EVENT;
 }
 
 export function trackViewItemList(

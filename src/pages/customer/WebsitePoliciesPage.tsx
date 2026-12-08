@@ -90,13 +90,12 @@ export const WebsitePoliciesPage: React.FC = () => {
               <p>
                 Semix Labs uses Google Consent Mode. Analytics storage is denied by default. While
                 storage is denied, GA4 may receive cookieless measurement events where permitted by
-                applicable requirements. Allowing analytics cookies enables analytics storage for
-                richer reporting.
+                applicable requirements. Previously saved analytics choices are respected.
               </p>
               <p>
-                Visitors can review or change the analytics storage preference at any time using
-                <strong> Cookie Settings</strong> in the website footer. Browser privacy settings or
-                extensions can also be used to restrict analytics requests.
+                Browser privacy settings or extensions can be used to restrict analytics requests.
+                Where applicable requirements require consent, analytics storage remains denied
+                unless a valid consent choice has already been saved.
               </p>
             </div>
           </section>

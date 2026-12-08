@@ -11,7 +11,6 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ToastContainer } from './components/common/Toast';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
-import { AnalyticsConsentBanner } from './components/common/AnalyticsConsentBanner';
 import { useAuth } from './context/AuthContext';
 import { setAnalyticsSession, trackPageView } from './services/analyticsService';
 
@@ -231,7 +230,6 @@ function AppContent({ loadDeferredOverlays }: { loadDeferredOverlays: boolean })
         <Footer />
 
         <ToastContainer />
-        <AnalyticsConsentBanner />
 
         {loadDeferredOverlays && (
           <Suspense fallback={null}>

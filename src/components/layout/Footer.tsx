@@ -12,7 +12,6 @@ import {
   Headphones
 } from 'lucide-react';
 import { SemixLabsLogo } from '../common/SemixLabsLogo';
-import { openAnalyticsPreferences } from '../../services/analyticsService';
 
 const PAYMENT_METHODS = [
   { name: 'UPI', className: 'font-black italic tracking-tight text-slate-300' },
@@ -164,17 +163,6 @@ export const Footer: React.FC = () => {
                   Website Policies
                 </Link>
               </li>
-              {import.meta.env.PROD && (
-                <li>
-                  <button
-                    type="button"
-                    onClick={openAnalyticsPreferences}
-                    className="footer-link text-slate-400 hover:text-[#c084fc] transition-colors"
-                  >
-                    Cookie Settings
-                  </button>
-                </li>
-              )}
               <li>
                 <Link to="/contact" className="footer-link text-slate-400 hover:text-[#c084fc] transition-colors block">
                   Terms & Conditions
