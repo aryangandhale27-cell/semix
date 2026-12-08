@@ -262,44 +262,66 @@ export const AdminDashboardPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-5 sm:space-y-8">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-2xl border border-violet-100 bg-white p-3.5 text-slate-900 shadow-sm sm:p-5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 text-[#561269]">
-            <ShieldAlert className="h-5 w-5" />
+      <div className="relative overflow-hidden rounded-2xl border border-violet-100 bg-gradient-to-r from-white via-white to-violet-50/80 p-2.5 text-slate-900 shadow-sm sm:p-5">
+        <div className="pointer-events-none absolute inset-y-3 left-0 w-1 rounded-r-full bg-gradient-to-b from-[#561269] via-[#762f8e] to-[#FF6B00]" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-violet-100/70 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute right-24 top-0 h-full w-px rotate-12 bg-gradient-to-b from-transparent via-violet-100 to-transparent" aria-hidden="true" />
+        <div className="relative flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#6d2583] to-[#561269] text-white shadow-md shadow-[#561269]/20 ring-2 ring-violet-50 sm:h-14 sm:w-14 sm:rounded-2xl sm:ring-4">
+              <ShieldAlert className="h-5 w-5 sm:h-7 sm:w-7" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-3xl" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>Admin Portal</h1>
+            </div>
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl" style={{ fontFamily: "'JetBrains Mono', monospace" }}>Admin Portal</h1>
+          <div className="hidden shrink-0 items-center gap-2 rounded-xl border border-violet-100 bg-white/80 px-3 py-2 shadow-sm sm:flex">
+            <span className="h-2 w-2 rounded-full bg-[#FF6B00]" aria-hidden="true" />
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500">SEMIX <span className="text-violet-300">/</span> ADMIN</span>
+          </div>
         </div>
       </div>
 
-      <section aria-labelledby="admin-quick-actions-title" className="rounded-2xl border border-slate-200 bg-gradient-to-r from-violet-50 via-white to-orange-50 p-3 shadow-sm sm:p-4">
-        <div className="mb-2.5 flex items-center gap-2 sm:mb-3">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B00]" aria-hidden="true" />
-          <h2 id="admin-quick-actions-title" className="text-xs font-extrabold uppercase tracking-wider text-slate-600">Quick Actions</h2>
-        </div>
-        <div className="grid grid-cols-2 gap-2 sm:max-w-2xl sm:gap-3">
+      <section aria-labelledby="admin-quick-actions-title" className="relative overflow-hidden rounded-2xl border border-violet-100 bg-gradient-to-r from-violet-50/90 via-white to-orange-50/80 p-2.5 shadow-sm sm:p-5">
+        <div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-orange-100/60 blur-3xl" aria-hidden="true" />
+        <div className="relative flex flex-col gap-2 sm:gap-3 md:flex-row md:items-center md:gap-7">
+          <div className="flex items-center gap-2.5 md:w-56 md:shrink-0 sm:gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#561269] shadow-sm ring-1 ring-violet-100 sm:h-11 sm:w-11 sm:rounded-xl">
+              <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+            </span>
+            <h2 id="admin-quick-actions-title" className="text-xs font-extrabold tracking-tight text-slate-800 sm:text-base">Quick Actions</h2>
+          </div>
+          <div className="grid flex-1 grid-cols-2 gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => {
               setActiveTab('orders');
               setOpenAddOrderRequest(true);
             }}
-            className="group flex min-h-14 min-w-0 items-center gap-2 rounded-xl border border-violet-200 bg-white px-2.5 py-2.5 text-left text-xs font-bold text-slate-800 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#561269]/40 hover:shadow-md sm:min-h-16 sm:gap-3 sm:px-4 sm:text-sm"
+            className="group flex min-h-12 min-w-0 items-center gap-2 rounded-xl border border-violet-200/90 bg-white/90 px-2 py-2 text-left text-[11px] font-bold text-slate-800 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#561269]/40 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#561269] focus-visible:ring-offset-2 sm:min-h-[4.75rem] sm:gap-3 sm:px-4 sm:text-sm"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-[#561269] transition-colors group-hover:bg-[#561269] group-hover:text-white sm:h-10 sm:w-10">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-[#561269] transition-colors group-hover:bg-[#561269] group-hover:text-white sm:h-11 sm:w-11 sm:rounded-xl">
               <ShoppingBag className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
-            <span className="min-w-0 truncate">Add Order</span>
+            <span className="min-w-0">
+              <span className="block truncate">Add Order</span>
+              <span className="mt-0.5 hidden truncate text-[11px] font-medium text-slate-500 sm:block">Create a new customer order</span>
+            </span>
           </button>
           <button
             type="button"
             onClick={() => setIsAddProductOpen(true)}
-            className="group flex min-h-14 min-w-0 items-center gap-2 rounded-xl border border-orange-200 bg-white px-2.5 py-2.5 text-left text-xs font-bold text-slate-800 shadow-sm transition-all hover:-translate-y-0.5 hover:border-orange-400 hover:shadow-md sm:min-h-16 sm:gap-3 sm:px-4 sm:text-sm"
+            className="group flex min-h-12 min-w-0 items-center gap-2 rounded-xl border border-orange-200/90 bg-white/90 px-2 py-2 text-left text-[11px] font-bold text-slate-800 shadow-sm transition-all hover:-translate-y-0.5 hover:border-orange-400 hover:bg-white hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 sm:min-h-[4.75rem] sm:gap-3 sm:px-4 sm:text-sm"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-[#F15C00] transition-colors group-hover:bg-[#FF6B00] group-hover:text-white sm:h-10 sm:w-10">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-[#F15C00] transition-colors group-hover:bg-[#FF6B00] group-hover:text-white sm:h-11 sm:w-11 sm:rounded-xl">
               <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
             </span>
-            <span className="min-w-0 truncate">Add Component</span>
+            <span className="min-w-0">
+              <span className="block truncate">Add Component</span>
+              <span className="mt-0.5 hidden truncate text-[11px] font-medium text-slate-500 sm:block">Add a product to your catalog</span>
+            </span>
           </button>
+          </div>
         </div>
       </section>
 
@@ -364,13 +386,13 @@ export const AdminDashboardPage: React.FC = () => {
           </button>
 
           {adminSectionsOpen && (
-            <div className="absolute right-0 top-full z-50 mt-2 max-h-[min(70vh,34rem)] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl shadow-slate-900/20 ring-1 ring-slate-900/5 sm:w-[22rem]">
-              <div className="mb-1.5 flex items-center justify-between border-b border-slate-100 px-3 pb-2.5 pt-1.5">
+            <div className="absolute right-0 top-full z-50 mt-2 max-h-[min(60vh,30rem)] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-2xl shadow-slate-900/20 ring-1 ring-slate-900/5 sm:max-h-[min(70vh,34rem)] sm:w-[22rem] sm:p-2">
+              <div className="mb-1.5 flex items-center justify-between border-b border-slate-100 px-2.5 pb-2 pt-1.5 sm:px-3 sm:pb-2.5">
                 <div>
                   <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#FF6B00]">Workspace</p>
                   <p className="mt-0.5 text-xs font-bold text-slate-900">Admin sections</p>
                 </div>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-[#561269]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-50 text-[#561269] sm:h-8 sm:w-8">
                   <LayoutGrid className="h-4 w-4" />
                 </span>
               </div>
@@ -397,13 +419,13 @@ export const AdminDashboardPage: React.FC = () => {
                     setActiveTab(value as typeof activeTab);
                     setAdminSectionsOpen(false);
                   }}
-                  className={`group flex min-h-11 w-full items-center gap-3 rounded-xl px-2.5 text-left text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 ${
+                  className={`group flex min-h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-[11px] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 sm:min-h-11 sm:gap-3 sm:rounded-xl sm:px-2.5 sm:text-xs ${
                     activeTab === value
                       ? 'bg-[#561269] text-white shadow-sm shadow-[#561269]/20'
                       : 'text-slate-700 hover:bg-violet-50 hover:text-[#561269]'
                   }`}
                 >
-                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors sm:h-8 sm:w-8 sm:rounded-lg ${
                     activeTab === value
                       ? 'border-white/15 bg-white/15 text-white'
                       : 'border-slate-200 bg-slate-50 text-violet-700 group-hover:border-violet-100 group-hover:bg-white'
