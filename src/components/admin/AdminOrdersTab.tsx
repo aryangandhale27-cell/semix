@@ -983,10 +983,10 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                   </div>
 
                   {/* Right: Actions */}
-                  <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-slate-100 pt-3 lg:justify-end lg:border-t-0 lg:pt-0">
+                  <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3 lg:justify-end lg:gap-2 lg:border-t-0 lg:pt-0">
                     <button
                       onClick={() => handlePreviewOrderEmail(order)}
-                      className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-2 text-xs font-bold text-violet-700 transition-colors hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer"
+                      className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-2 py-2 text-xs font-bold text-violet-700 transition-colors hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 cursor-pointer"
                       title="Preview automated transactional emails for this order"
                     >
                       <Mail className="w-3.5 h-3.5" />
@@ -995,7 +995,7 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
 
                     <button
                       onClick={() => toggleExpand(order.id)}
-                      className="inline-flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 cursor-pointer whitespace-nowrap lg:flex-none"
+                      className="inline-flex min-h-10 flex-1 items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 cursor-pointer whitespace-nowrap lg:flex-none"
                       aria-expanded={isExpanded}
                     >
                       <Eye className="w-3.5 h-3.5" />
@@ -1011,7 +1011,7 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                             type="button"
                             onClick={() => confirmOrderDelivered(order.id)}
                             disabled={deliveryCountdown > 0}
-                            className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-300 bg-emerald-600 px-2.5 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer sm:px-3 lg:flex-none"
+                            className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-300 bg-emerald-600 px-2 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer sm:px-3 lg:flex-none"
                           >
                             <CheckCircle2 className="h-4 w-4" />
                             <span>{deliveryCountdown > 0 ? `Confirm in ${deliveryCountdown}s` : 'Confirm Delivered'}</span>
@@ -1028,10 +1028,11 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                         <button
                           type="button"
                           onClick={() => setDeliveryConfirmationOrderId(order.id)}
-                          className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-300 bg-emerald-600 px-2.5 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-700 cursor-pointer sm:px-3 lg:flex-none"
+                          className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-emerald-300 bg-emerald-600 px-2 py-2 text-xs font-bold text-white transition-colors hover:bg-emerald-700 cursor-pointer sm:px-3 lg:flex-none"
                         >
                           <CheckCircle2 className="h-4 w-4" />
-                          <span>Mark Delivered</span>
+                          <span className="sm:hidden">Deliver</span>
+                          <span className="hidden sm:inline">Mark Delivered</span>
                         </button>
                       )
                     )}
@@ -1039,7 +1040,7 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                     {isUnassigned ? (
                       <button
                         onClick={() => setSelectedOrderForAssignment(order)}
-                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#FF6B00] px-3 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:bg-orange-600 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 cursor-pointer lg:flex-none"
+                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#FF6B00] px-2 py-2 text-xs font-extrabold text-white shadow-sm transition-all hover:bg-orange-600 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 cursor-pointer sm:px-3 lg:flex-none"
                       >
                         <UserCheck className="w-4 h-4" />
                         <span className="sm:hidden">Assign</span>
@@ -1048,7 +1049,7 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                     ) : (
                       <button
                         onClick={() => setSelectedOrderForAssignment(order)}
-                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#561269]/30 bg-white px-2.5 py-2 text-xs font-bold text-[#561269] transition-colors hover:border-[#561269] hover:bg-violet-50 hover:text-[#380847] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 cursor-pointer sm:px-3.5 lg:flex-none"
+                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#561269]/30 bg-white px-2 py-2 text-xs font-bold text-[#561269] transition-colors hover:border-[#561269] hover:bg-violet-50 hover:text-[#380847] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 cursor-pointer sm:px-3.5 lg:flex-none"
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         <span className="sm:hidden">Reassign</span>
@@ -1059,7 +1060,7 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
                     <button
                       type="button"
                       onClick={() => requestDeleteOrder(order)}
-                      className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 cursor-pointer"
+                      className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 py-2 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 cursor-pointer"
                       title="Delete order permanently"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

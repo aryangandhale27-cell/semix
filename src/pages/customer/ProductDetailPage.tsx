@@ -8,6 +8,7 @@ import { ProductCard } from '../../components/common/ProductCard';
 import { HomepageSectionActions } from '../../components/common/HomepageSectionActions';
 import { 
   ShoppingCart, 
+  ShoppingBag,
   Heart, 
   GitCompare, 
   FileText, 
@@ -738,8 +739,9 @@ export const ProductDetailPage: React.FC = () => {
                 id="pdp-buy-now-btn"
                 onClick={handleBuyNow}
                 disabled={!product.inStock || product.stockCount <= 0}
-                className="w-full sm:flex-[1_1_170px] sm:min-w-[170px] h-10 sm:h-12 bg-[#FF6B00] hover:bg-orange-600 text-white font-bold text-xs sm:text-sm px-5 sm:px-6 rounded-lg sm:rounded-xl transition-colors cursor-pointer shadow-md shadow-orange-950/10"
+                className="w-full sm:flex-[1_1_170px] sm:min-w-[170px] h-10 sm:h-12 bg-[#FF6B00] hover:bg-orange-600 text-white font-bold text-xs sm:text-sm px-5 sm:px-6 rounded-lg sm:rounded-xl transition-colors cursor-pointer shadow-md shadow-orange-950/10 inline-flex items-center justify-center gap-2"
               >
+                <ShoppingBag className="w-4 h-4" aria-hidden="true" />
                 Buy Now
               </button>
 
