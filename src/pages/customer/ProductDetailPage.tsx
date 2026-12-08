@@ -45,7 +45,7 @@ const ProductFormModal = lazy(() => import('../../components/team/ProductFormMod
 export const ProductDetailPage: React.FC = () => {
   const { productId } = useParams<{ productId: string }>();
   const { products, isProductsLoading, loadProductsByIds, addToCart, toggleWishlist, isInWishlist, addToCompare, isComparing, calculateAppliedPrice, updateProduct, deleteProduct } = useApp();
-  const { user } = useAuth();
+  const { user, authReady, role } = useAuth();
   const navigate = useNavigate();
 
   const product = useMemo(
@@ -112,11 +112,19 @@ export const ProductDetailPage: React.FC = () => {
   const viewedProductId = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!product || viewedProductId.current === product.id) return;
-    viewedProductId.current = product.id;
-    trackViewItem(product);
-    trackOutOfStockInteraction(product, 'view');
-  }, [product]);
+    if (!authReady || !product || viewedProductId.current === product.id) return;
+
+    const productToTrack = product;
+    const timeoutId = window.setTimeout(() => {
+      if (viewedProductId.current === productToTrack.id) return;
+      if (!trackViewItem(productToTrack)) return;
+
+      viewedProductId.current = productToTrack.id;
+      trackOutOfStockInteraction(productToTrack, 'view');
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [product, authReady, role]);
 
   const handleGalleryTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
     if (event.touches.length !== 1) {
