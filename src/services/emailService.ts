@@ -25,7 +25,10 @@ export interface SentEmailRecord {
   timestamp: string;
 }
 
-const ADMIN_NOTIFICATION_EMAIL = 'aryangandhale27@gmail.com';
+const ADMIN_NOTIFICATION_EMAILS = [
+  'aryangandhale27@gmail.com',
+  'office@semixlabs.com',
+];
 const APP_URL = window.location.origin;
 
 /**
@@ -910,7 +913,7 @@ export async function sendOrderPlacedEmails(order: Order): Promise<{
   const adminRecord: SentEmailRecord = {
     id: `email-admin-${order.id}-${Date.now()}`,
     recipientType: 'admin',
-    to: [ADMIN_NOTIFICATION_EMAIL],
+    to: ADMIN_NOTIFICATION_EMAILS,
     recipientName: 'SEMIX LABS Admin Desk',
     subject: adminSubject,
     html: adminHtml,
