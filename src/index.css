@@ -20,16 +20,11 @@
 
 :root {
   --color-primary-plum: #561269;
-  zoom: 0.95;
 }
 
-@media (min-width: 1280px) {
-  .max-w-7xl {
-    max-width: 100rem;
-  }
-
-  .max-w-6xl {
-    max-width: 90rem;
+@media (min-width: 1024px) {
+  :root {
+    zoom: 0.97;
   }
 }
 
