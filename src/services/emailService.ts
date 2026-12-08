@@ -4,8 +4,8 @@ import {
   serverTimestamp,
   getDocs,
   query,
-  orderBy,
   limit,
+  where,
   doc,
   getDoc,
   updateDoc,
@@ -23,6 +23,7 @@ export interface SentEmailRecord {
   orderId: string;
   status: 'queued' | 'sent' | 'delivered';
   timestamp: string;
+  isPreview?: boolean;
 }
 
 const ADMIN_NOTIFICATION_EMAILS = [
@@ -1019,4 +1020,65 @@ export async function sendSellerAssignmentEmail(
  */
 export function getLocalSentEmails(): SentEmailRecord[] {
   return localSentEmails;
+}
+
+export async function getOrderEmailRecords(orderId: string): Promise<SentEmailRecord[]> {
+  const normalizedOrderId = orderId.trim();
+  if (!normalizedOrderId) {
+    throw new Error('An order ID is required to load email history.');
+  }
+
+  const snapshot = await getDocs(query(
+    collection(db, 'mail'),
+    where('orderId', '==', normalizedOrderId),
+    limit(50)
+  ));
+  const records: SentEmailRecord[] = [];
+
+  snapshot.forEach((emailDoc) => {
+    const data = emailDoc.data();
+    const message = data.message;
+    const to = Array.isArray(data.to)
+      ? data.to.filter((recipient: unknown): recipient is string => typeof recipient === 'string' && recipient.trim().length > 0)
+      : typeof data.to === 'string' && data.to.trim()
+        ? [data.to]
+        : [];
+    const createdAt = data.createdAt;
+    const timestamp = typeof createdAt?.toDate === 'function'
+      ? createdAt.toDate().toISOString()
+      : typeof createdAt === 'string' && Number.isFinite(Date.parse(createdAt))
+        ? new Date(createdAt).toISOString()
+        : null;
+
+    if (
+      !to.length ||
+      !message ||
+      typeof message.subject !== 'string' ||
+      typeof message.html !== 'string' ||
+      !timestamp ||
+      (data.recipientType !== 'customer' && data.recipientType !== 'admin' && data.recipientType !== 'seller')
+    ) {
+      console.warn(`[EmailService] Ignoring incomplete mail history record ${emailDoc.id}.`);
+      return;
+    }
+
+    let status: SentEmailRecord['status'] = 'queued';
+    if (data.status === 'sent' || data.status === 'delivered') {
+      status = data.status;
+    }
+
+    records.push({
+      id: emailDoc.id,
+      recipientType: data.recipientType,
+      to,
+      recipientName: typeof data.recipientName === 'string' ? data.recipientName : to.join(', '),
+      subject: message.subject,
+      html: message.html,
+      orderId: normalizedOrderId,
+      status,
+      timestamp,
+    });
+  });
+
+  return records.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
 }

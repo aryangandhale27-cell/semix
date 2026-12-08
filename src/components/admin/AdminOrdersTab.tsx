@@ -121,8 +121,9 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
         subject: `⚡ Order Confirmed: #${order.id} - SEMIX LABS`,
         html: generatedHtml,
         orderId: order.id,
-        status: 'sent',
-        timestamp: order.createdAt || new Date().toISOString()
+        status: 'queued',
+        timestamp: order.createdAt || new Date().toISOString(),
+        isPreview: true,
       });
     }
     setIsEmailModalOpen(true);
@@ -1191,6 +1192,7 @@ export const AdminOrdersTab: React.FC<AdminOrdersTabProps> = ({
         isOpen={isEmailModalOpen}
         onClose={() => setIsEmailModalOpen(false)}
         initialEmail={emailModalRecord}
+        loadOrderHistory
       />
     </div>
   );

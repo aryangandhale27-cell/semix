@@ -24,6 +24,7 @@ import {
 import { 
   SentEmailRecord, 
   getLocalSentEmails,
+  getOrderEmailRecords,
   getGmailComposeUrl,
   downloadEmailAsEml,
   checkServerEmailStatus
@@ -33,22 +34,76 @@ interface EmailPreviewModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialEmail?: SentEmailRecord | null;
+  loadOrderHistory?: boolean;
 }
 
 export const EmailPreviewModal: React.FC<EmailPreviewModalProps> = ({
   isOpen,
   onClose,
   initialEmail,
+  loadOrderHistory = false,
 }) => {
-  const sentEmails = getLocalSentEmails();
+  const [sentEmails, setSentEmails] = useState<SentEmailRecord[]>(() => getLocalSentEmails());
   const [selectedEmail, setSelectedEmail] = useState<SentEmailRecord | null>(
-    initialEmail || (sentEmails.length > 0 ? sentEmails[0] : null)
+    initialEmail || getLocalSentEmails()[0] || null
   );
   const [viewMode, setViewMode] = useState<'preview' | 'html'>('preview');
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showDeliveryGuide, setShowDeliveryGuide] = useState(false);
+  const [emailHistoryLoading, setEmailHistoryLoading] = useState(false);
+  const [emailHistoryError, setEmailHistoryError] = useState<string | null>(null);
   const [smtpStatus, setSmtpStatus] = useState<{ configured: boolean; user?: string | null; message?: string } | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let isCurrent = true;
+    const orderId = initialEmail?.orderId;
+    setEmailHistoryError(null);
+
+    if (!loadOrderHistory || !orderId) {
+      setSentEmails(getLocalSentEmails());
+      setEmailHistoryLoading(false);
+      return () => {
+        isCurrent = false;
+      };
+    }
+
+    setSentEmails(getLocalSentEmails().filter((email) => email.orderId === orderId));
+    setEmailHistoryLoading(true);
+
+    void (async () => {
+      try {
+        const storedEmails = await getOrderEmailRecords(orderId);
+        if (!isCurrent) return;
+
+        const localEmails = getLocalSentEmails().filter((email) => email.orderId === orderId);
+        const mergedEmails = new Map<string, SentEmailRecord>();
+        for (const email of [...storedEmails, ...localEmails]) {
+          const key = JSON.stringify([email.orderId, email.recipientType, email.subject, email.to]);
+          mergedEmails.set(key, email);
+        }
+
+        setSentEmails(
+          [...mergedEmails.values()].sort(
+            (a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp)
+          )
+        );
+      } catch (error) {
+        console.error('[EmailPreviewModal] Could not load order email history:', error);
+        if (isCurrent) {
+          setEmailHistoryError('Could not load saved email history for this order.');
+        }
+      } finally {
+        if (isCurrent) setEmailHistoryLoading(false);
+      }
+    })();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [initialEmail?.orderId, isOpen, loadOrderHistory]);
 
   // Query server SMTP status on open
   useEffect(() => {
@@ -74,10 +129,12 @@ export const EmailPreviewModal: React.FC<EmailPreviewModalProps> = ({
 
   // Sync selected email if initialEmail changes
   useEffect(() => {
-    if (initialEmail) {
+    if (initialEmail && !initialEmail.isPreview) {
       setSelectedEmail(initialEmail);
-    } else if (sentEmails.length > 0 && !selectedEmail) {
+    } else if (sentEmails.length > 0) {
       setSelectedEmail(sentEmails[0]);
+    } else {
+      setSelectedEmail(initialEmail || null);
     }
   }, [initialEmail, sentEmails]);
 
@@ -221,10 +278,20 @@ export const EmailPreviewModal: React.FC<EmailPreviewModalProps> = ({
               Sent & Queued Emails ({sentEmails.length})
             </div>
 
-            {sentEmails.length === 0 ? (
+            {emailHistoryLoading ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-4 text-center text-xs text-slate-500">
+                Loading saved emails for this order…
+              </div>
+            ) : emailHistoryError ? (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-center text-xs text-rose-700" role="alert">
+                {emailHistoryError}
+              </div>
+            ) : sentEmails.length === 0 ? (
               <div className="p-4 text-center text-xs text-slate-500 bg-white rounded-xl border border-dashed border-slate-300">
                 <Sparkles className="w-6 h-6 text-violet-400 mx-auto mb-2" />
-                No emails triggered yet. Place an order or assign a seller to see real-time emails!
+                {loadOrderHistory
+                  ? 'No sent or queued email records found for this order.'
+                  : 'No emails triggered yet. Place an order or assign a seller to see real-time emails!'}
               </div>
             ) : (
               sentEmails.map((email) => {
@@ -342,7 +409,13 @@ export const EmailPreviewModal: React.FC<EmailPreviewModalProps> = ({
                         <span className="min-w-0 break-all rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700">
                           {currentEmail.recipientName} &lt;{currentEmail.to.join(', ')}&gt;
                         </span>
-                        <span className="hidden shrink-0 text-slate-400 sm:inline">• Firestore: <code className="font-bold text-violet-700">mail/</code></span>
+                        {currentEmail.isPreview ? (
+                          <span className="shrink-0 rounded bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                            Preview only · not sent
+                          </span>
+                        ) : (
+                          <span className="hidden shrink-0 text-slate-400 sm:inline">• Firestore: <code className="font-bold text-violet-700">mail/</code></span>
+                        )}
                       </div>
                     </div>
 
