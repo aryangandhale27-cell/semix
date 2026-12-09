@@ -55,6 +55,10 @@ function isInternalPath(pathname: string): boolean {
   return /^\/(admin|seller|team)(\/|$)/i.test(pathname);
 }
 
+function isProductDetailPath(pathname: string): boolean {
+  return /^\/product\/[^/]+\/?$/i.test(pathname);
+}
+
 function safePagePath(pathname: string): string {
   const segments = pathname.split('/').map((segment) => {
     let decodedSegment = segment;
@@ -168,7 +172,9 @@ function sendCurrentPageView(): void {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
   });
-  window.gtag('event', 'page_view', { ...parameters, send_to: MEASUREMENT_ID });
+  if (!isProductDetailPath(currentPagePath)) {
+    window.gtag('event', 'page_view', { ...parameters, send_to: MEASUREMENT_ID });
+  }
   lastSentPagePath = currentPagePath;
 }
 
@@ -266,6 +272,8 @@ export function trackSelectItem(
 }
 
 export function trackViewItem(product: Product): boolean {
+  if (typeof window === 'undefined' || !isProductDetailPath(window.location.pathname)) return false;
+  trackPageView(window.location.pathname);
   return emitEvent('view_item', {
     currency: 'INR',
     value: product.price,

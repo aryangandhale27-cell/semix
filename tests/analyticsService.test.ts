@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { transform } from 'esbuild';
 import type { Product } from '../src/types';
 
-test('product views route a complete item payload to the GA4 measurement ID', async () => {
+test('product routes send view_item while ordinary routes retain page_view', async () => {
   const source = await readFile(resolve('src/services/analyticsService.ts'), 'utf8');
   const { code } = await transform(source, {
     loader: 'ts',
@@ -30,6 +30,7 @@ test('product views route a complete item payload to the GA4 measurement ID', as
 
   const analytics = module.exports as {
     setAnalyticsSession: (ready: boolean, role: null) => void;
+    trackPageView: (pathname: string) => void;
     trackViewItem: (product: Product) => boolean;
   };
   const product: Product = {
@@ -57,11 +58,14 @@ test('product views route a complete item payload to the GA4 measurement ID', as
   };
 
   analytics.setAnalyticsSession(true, null);
+  analytics.trackPageView('/product/product-123');
   assert.equal(analytics.trackViewItem(product), true);
 
-  const eventCommand = dataLayer
+  const eventCommands = dataLayer
     .map((command) => Array.from(command as ArrayLike<unknown>))
-    .find((command) => command[0] === 'event' && command[1] === 'view_item');
+    .filter((command) => command[0] === 'event');
+  assert.deepEqual(eventCommands.map((command) => command[1]), ['view_item']);
+  const eventCommand = eventCommands.find((command) => command[1] === 'view_item');
   assert.ok(eventCommand);
   const parameters = JSON.parse(JSON.stringify(eventCommand[2])) as {
     send_to: string;
@@ -76,4 +80,11 @@ test('product views route a complete item payload to the GA4 measurement ID', as
   assert.deepEqual(parameters.items, [
     { item_id: 'product-123', item_name: 'Test Product', price: 149.5, quantity: 1, item_brand: 'Test Brand', item_category: 'Components', item_variant: 'SKU-123' },
   ]);
+
+  window.location.pathname = '/shop';
+  analytics.trackPageView('/shop');
+  const ordinaryPageEvents = dataLayer
+    .map((command) => Array.from(command as ArrayLike<unknown>))
+    .filter((command) => command[0] === 'event');
+  assert.deepEqual(ordinaryPageEvents.map((command) => command[1]), ['view_item', 'page_view']);
 });
