@@ -112,19 +112,21 @@ export const ProductDetailPage: React.FC = () => {
   const viewedProductId = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!authReady || !product || viewedProductId.current === product.id) return;
+    if (
+      !authReady ||
+      !productId ||
+      !product ||
+      product.id !== productId ||
+      viewedProductId.current === product.id
+    ) {
+      return;
+    }
 
-    const productToTrack = product;
-    const timeoutId = window.setTimeout(() => {
-      if (viewedProductId.current === productToTrack.id) return;
-      if (!trackViewItem(productToTrack)) return;
+    if (!trackViewItem(product)) return;
 
-      viewedProductId.current = productToTrack.id;
-      trackOutOfStockInteraction(productToTrack, 'view');
-    }, 0);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [product, authReady, role]);
+    viewedProductId.current = product.id;
+    trackOutOfStockInteraction(product, 'view');
+  }, [product, productId, authReady, role]);
 
   const handleGalleryTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
     if (event.touches.length !== 1) {
