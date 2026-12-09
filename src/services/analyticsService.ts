@@ -168,7 +168,7 @@ function sendCurrentPageView(): void {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
   });
-  window.gtag('event', 'page_view', parameters);
+  window.gtag('event', 'page_view', { ...parameters, send_to: MEASUREMENT_ID });
   lastSentPagePath = currentPagePath;
 }
 
@@ -178,7 +178,7 @@ function emitEvent(
   roleOverride?: UserRole
 ): boolean {
   if (!initializeGoogleTag(roleOverride) || typeof window === 'undefined' || !window.gtag) return false;
-  window.gtag('event', eventName, parameters);
+  window.gtag('event', eventName, { ...parameters, send_to: MEASUREMENT_ID });
   return true;
 }
 
